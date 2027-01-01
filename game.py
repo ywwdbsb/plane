@@ -25,13 +25,13 @@ class Game:
         self.players = pygame.sprite.GroupSingle(self.player)
         self.font = pygame.font.Font(BASE / "fonts/Minecraft-Unifont.ttf", 30)
         self.paused_text = self.font.render("Press space to continue", True, "#000000")
+        self.paused_text_rect = self.paused_text.get_frect(
+            center=(Game.WIDTH // 2, Game.HEIGHT // 2)
+        )
         self.paused_surf = pygame.Surface(
             (Game.WIDTH, Game.HEIGHT), flags=pygame.SRCALPHA
         )
         self.paused_surf.fill("#7272727D")
-        self.paused_text_rect = self.paused_text.get_frect(
-            center=(Game.WIDTH // 2, Game.HEIGHT // 2)
-        )
         self.active = True
         self.time = 0
 
