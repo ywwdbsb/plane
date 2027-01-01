@@ -26,9 +26,7 @@ class Player(pygame.sprite.Sprite):
         keys = pygame.key.get_pressed()
         self.move(keys, bounds)
         self.rotate(keys)
-        if now - self.last_shoot >= self.shoot_cooldown:
-            self.shoot(keys)
-            self.last_shoot = now
+        self.shoot(keys, now)
 
     def rotate(self, keys: pygame.key.ScancodeWrapper):
         da = (keys[pygame.K_a] - keys[pygame.K_d]) * self.rotation_speed
@@ -48,7 +46,9 @@ class Player(pygame.sprite.Sprite):
         self.rect.y += dy * speed
         self.rect.clamp_ip(bounds)
 
-    def shoot(self, keys: pygame.key.ScancodeWrapper):
-        if keys[pygame.K_s]:
-            bullet = Bullet(self.rect.center, self.angle)
-            self.bullets.add(bullet)
+    def shoot(self, keys: pygame.key.ScancodeWrapper, now: int):
+        if not (keys[pygame.K_s] and now - self.last_shoot >= self.shoot_cooldown):
+            return
+        bullet = Bullet(self.rect.center, self.angle)
+        self.bullets.add(bullet)
+        self.last_shoot = now

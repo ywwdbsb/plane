@@ -29,6 +29,9 @@ class Game:
             (Game.WIDTH, Game.HEIGHT), flags=pygame.SRCALPHA
         )
         self.paused_surf.fill("#7272727D")
+        self.paused_text_rect = self.paused_text.get_frect(
+            center=(Game.WIDTH // 2, Game.HEIGHT // 2)
+        )
         self.active = True
         self.time = 0
 
@@ -50,10 +53,7 @@ class Game:
         self.players.draw(self.screen)
         if not self.active:
             self.screen.blit(self.paused_surf, special_flags=pygame.BLEND_RGBA_MULT)
-            paused_text_rect = self.paused_text.get_frect(
-                center=(Game.WIDTH // 2, Game.HEIGHT // 2)
-            )
-            self.screen.blit(self.paused_text, paused_text_rect)
+            self.screen.blit(self.paused_text, self.paused_text_rect)
         pygame.display.update()
 
     def update(self):
