@@ -1,9 +1,8 @@
 import math
-from pathlib import Path
 
 import pygame
 
-BASE = Path(__file__).resolve().parent
+from consts import BASE
 
 
 class Bullet(pygame.sprite.Sprite):

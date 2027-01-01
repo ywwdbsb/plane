@@ -1,11 +1,9 @@
 from math import sqrt
-from pathlib import Path
 
 import pygame
 
 from bullet import Bullet
-
-BASE = Path(__file__).resolve().parent
+from consts import BASE
 
 
 class Player(pygame.sprite.Sprite):
@@ -21,13 +19,16 @@ class Player(pygame.sprite.Sprite):
         self.rotation_speed = 3
         self.speed = 5
         self.bullets = pygame.sprite.Group()
+        self.shoot_cooldown = 200  # (ms)
+        self.last_shoot = 0  # 上次发射的时间 (ms)
 
-    def update(self, bounds: pygame.FRect):
+    def update(self, bounds: pygame.FRect, now: int):
         keys = pygame.key.get_pressed()
         self.move(keys, bounds)
         self.rotate(keys)
-        keys = pygame.key.get_just_pressed()
-        self.shoot(keys)
+        if now - self.last_shoot >= self.shoot_cooldown:
+            self.shoot(keys)
+            self.last_shoot = now
 
     def rotate(self, keys: pygame.key.ScancodeWrapper):
         da = (keys[pygame.K_a] - keys[pygame.K_d]) * self.rotation_speed
