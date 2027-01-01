@@ -1,4 +1,4 @@
-import math
+from math import cos, radians, sin
 
 import pygame
 
@@ -17,8 +17,8 @@ class Bullet(pygame.sprite.Sprite):
         self.image = pygame.transform.rotozoom(Bullet.IMAGE, angle, 3)
         self.rect: pygame.FRect = self.image.get_frect(center=pos)
         self.speed = 15
-        self.dx = -self.speed * math.sin(math.radians(angle))
-        self.dy = -self.speed * math.cos(math.radians(angle))
+        self.dx = -self.speed * sin(radians(angle))
+        self.dy = -self.speed * cos(radians(angle))
 
     def update(self, bounds: pygame.FRect) -> None:
         self.rect.x += self.dx
