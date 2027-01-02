@@ -3,18 +3,19 @@ from math import cos, radians, sin, sqrt
 import pygame
 
 from bullet import Bullet
-from consts import BASE
+from consts import BASE, HEIGHT, WIDTH
 
 
 class Player(pygame.sprite.Sprite):
-    def __init__(self) -> None:
-        super().__init__()
+    def __init__(self, *groups) -> None:
+        super().__init__(*groups)
         image_path = BASE / "images/Ships/ship_0000.png"
         image = pygame.image.load(image_path).convert_alpha()
         # 用于旋转 直接用 self.image 会爆炸
         self.original_image: pygame.Surface = pygame.transform.scale_by(image, 3)
         self.image: pygame.Surface = self.original_image
         self.rect: pygame.FRect = self.image.get_frect()
+        self.rect.midbottom = (WIDTH // 2, HEIGHT)
         self.angle = 0
         self.rotation_speed = 3
         self.speed = 5
@@ -39,19 +40,18 @@ class Player(pygame.sprite.Sprite):
     def move(self, keys: pygame.key.ScancodeWrapper, bounds: pygame.FRect):
         dx = keys[pygame.K_RIGHT] - keys[pygame.K_LEFT]
         dy = keys[pygame.K_DOWN] - keys[pygame.K_UP]
-        speed = self.speed
-        if dx and dy:
-            speed /= sqrt(2)
-        right_angle = (self.angle + 90) % 360
-        self.rect.x += dx * speed * sin(radians(right_angle))
-        self.rect.y += dx * speed * cos(radians(right_angle))
-        self.rect.x += dy * speed * sin(radians(self.angle))
-        self.rect.y += dy * speed * cos(radians(self.angle))
+        if not (dx or dy):
+            return
+        speed = self.speed / sqrt(2) if dx and dy else self.speed
+        rad = radians(self.angle)
+        sin_a, cos_a = sin(rad), cos(rad)
+
+        self.rect.x += speed * (dx * cos_a + dy * sin_a)
+        self.rect.y += speed * (-dx * sin_a + dy * cos_a)
         self.rect.clamp_ip(bounds)
 
     def shoot(self, keys: pygame.key.ScancodeWrapper, now: int):
         if not (keys[pygame.K_s] and now - self.last_shoot >= self.shoot_cooldown):
             return
-        bullet = Bullet(self.rect.center, self.angle)
-        self.bullets.add(bullet)
+        bullet = Bullet(self.rect.center, self.angle, self.bullets)
         self.last_shoot = now
