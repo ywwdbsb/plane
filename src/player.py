@@ -1,4 +1,4 @@
-from math import sqrt
+from math import cos, radians, sin, sqrt
 
 import pygame
 
@@ -42,8 +42,11 @@ class Player(pygame.sprite.Sprite):
         speed = self.speed
         if dx and dy:
             speed /= sqrt(2)
-        self.rect.x += dx * speed
-        self.rect.y += dy * speed
+        right_angle = (self.angle + 90) % 360
+        self.rect.x += dx * speed * sin(radians(right_angle))
+        self.rect.y += dx * speed * cos(radians(right_angle))
+        self.rect.x += dy * speed * sin(radians(self.angle))
+        self.rect.y += dy * speed * cos(radians(self.angle))
         self.rect.clamp_ip(bounds)
 
     def shoot(self, keys: pygame.key.ScancodeWrapper, now: int):
